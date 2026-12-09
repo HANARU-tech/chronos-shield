@@ -15,6 +15,6 @@ jobs:
           python-version: '3.11'
       - run: pip install requests
       - env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          CHAT_ID: ${{ secrets.CHAT_ID }}
+          TELEGRAM_TOKEN: ${{ 9154077973:AAHJY_EJ6cQGVMlgzoJ2rD-ss2ULfyI8Ou4 }}
+          CHAT_ID: ${{ 8322896564 }}
         run: python watcher.py
