@@ -4,7 +4,7 @@ TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 CHAT_ID = os.environ.get("CHAT_ID", "")
 
 def send_msg(text):
-    url = f"https://telegram.org{9154077973:AAES5T4pR_ea-q6B57gWT1XFOu17gW4o7gY}/sendMessage"
+    url = "https://telegram.org" + 9154077973:AAHJY_EJ6cQGVMlgzoJ2rD-ss2ULfyI8Ou4 + "/sendMessage"
     requests.post(url, data={"chat_id": CHAT_ID, "text": text})
 
 with open("targets.txt") as f:
@@ -14,6 +14,6 @@ for target in targets:
     try:
         r = requests.get(target, timeout=15)
         h = hashlib.sha256(r.text.encode()).hexdigest()[:12]
-        send_msg(f"✅ Jarvis Scout Active!\nTarget: {target}\nStatus: {r.status_code}\nHash: {h}")
+        send_msg("✅ Jarvis Scout Active!\nTarget: " + target + "\nStatus: " + str(r.status_code) + "\nHash: " + h)
     except Exception as e:
-        send_msg(f"⚠️ Error on {target}: {e}")
+        send_msg("⚠️ Error on " + target + ": " + str(e))
