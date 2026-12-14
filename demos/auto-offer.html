@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI‑Powered Instagram Caption Generator + Scheduler</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f9fafb;
+  --card:#fff;
+  --primary:#2563eb;
+  --primary-dark:#1e40af;
+  --gray:#6b7280;
+  --radius:8px;
+  --shadow:0 2px 8px rgba(0,0,0,0.08);
+  --font:"Inter",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:var(--font);}
+body{background:var(--bg);color:#111;padding:20px;}
+h1{font-size:1.8rem;margin-bottom:0.5rem;}
+section{margin-bottom:2rem;}
+.container{max-width:1200px;margin:auto;}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.5rem;margin-bottom:1rem;}
+input,select,textarea,button{
+  width:100%;padding:0.75rem;border:1px solid #ddd;border-radius:var(--radius);
+  margin-top:0.5rem;font-size:1rem;
+}
+button{
+  background:var(--primary);color:#fff;border:none;cursor:pointer;
+  transition:background .2s;
+}
+button:hover{background:var(--primary-dark);}
+.flex{display:flex;gap:1rem;flex-wrap:wrap;}
+.flex > *{flex:1 1 200px;}
+#result{white-space:pre-wrap;background:#f1f5f9;padding:1rem;border-radius:var(--radius);margin-top:1rem;}
+#image-preview{width:100%;height:200px;background:#e5e7eb;border-radius:var(--radius);object-fit:cover;margin-top:0.5rem;}
+.schedule{border-top:2px solid var(--primary);padding-top:1rem;}
+.schedule-list{list-style:none;margin-top:0.5rem;}
+.schedule-item{
+  background:#e0f2fe;padding:0.75rem;border-radius:var(--radius);
+  margin-bottom:0.5rem;display:flex;justify-content:space-between;align-items:center;
+}
+.dragging{opacity:0.5;}
+.dropzone{border:2px dashed var(--primary);border-radius:var(--radius);padding:1rem;text-align:center;color:var(--gray);}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>💡 AI‑Powered Instagram Caption Generator + Scheduler</h1>
+
+  <!-- Generator Section -->
+  <section class="card">
+    <h2>Generate Caption</h2>
+    <div class="flex">
+      <div>
+        <label>Brand / Account Name</label>
+        <input type="text" id="brand" placeholder="e.g., Trendy Threads">
+      </div>
+      <div>
+        <label>Niche / Theme</label>
+        <input type="text" id="niche" placeholder="e.g., fashion boutique">
+      </div>
+      <div>
+        <label>Tone</label>
+        <select id="tone">
+          <option value="friendly">Friendly</option>
+          <option value="professional">Professional</option>
+          <option value="playful">Playful</option>
+          <option value="luxury">Luxury</option>
+        </select>
+      </div>
+      <div>
+        <label>Language</label>
+        <select id="lang">
+          <option value="en">English</option>
+          <option value="hi">Hindi</option>
+          <option value="es">Spanish</option>
+        </select>
+      </div>
+    </div>
+    <label>Custom Prompt (optional)</label>
+    <textarea id="prompt" rows="2" placeholder="Add any special instruction..."></textarea>
+    <button id="genBtn">1‑Click Generate Caption + 5 Hashtags</button>
+
+    <div id="result" class="dropzone" draggable="true" hidden></div>
+    <img id="image-preview" hidden>
+  </section>
+
+  <!-- Scheduler Section -->
+  <section class="card schedule">
+    <h2>Schedule Posts</h2>
+    <label>Pick a date & time</label>
+    <input type="datetime-local" id="schedule-time">
+    <button id="addScheduleBtn" disabled>Add to Schedule</button>
+
+    <ul class="schedule-list" id="scheduleList"></ul>
+  </section>
+</div>
+
+<script>
+/* ---------- Mock Caption Generator ---------- */
+function mockGenerate({brand,niche,tone,lang,prompt}){
+  const tones = {
+    friendly:`Hey ${brand} fam!`,
+    professional:`Introducing ${brand}'s latest collection.`,
+    playful:`Yo ${brand} squad!`,
+    luxury:`Experience the elegance of ${brand}.`
+  };
+  const base = tones[tone] || tones.friendly;
+  const hashtags = ['#'+brand.replace(/\s+/g,''), '#'+niche.replace(/\s+/g,''), '#InstaGood', '#Trending', '#ShopNow'];
+  const caption = `${base} ${prompt ? prompt+' ' : ''}Check out our new arrivals!`;
+  return {caption, hashtags:hashtags.slice(0,5).join(' ')};
+}
+
+/* ---------- UI Logic ---------- */
+const genBtn=document.getElementById('genBtn');
+const resultDiv=document.getElementById('result');
+const imageEl=document.getElementById('image-preview');
+const addBtn=document.getElementById('addScheduleBtn');
+const scheduleList=document.getElementById('scheduleList');
+const scheduleTime=document.getElementById('schedule-time');
+
+genBtn.addEventListener('click',()=>{
+  const data = {
+    brand: document.getElementById('brand').value.trim()||'YourBrand',
+    niche: document.getElementById('niche').value.trim()||'your niche',
+    tone: document.getElementById('tone').value,
+    lang: document.getElementById('lang').value,
+    prompt: document.getElementById('prompt').value.trim()
+  };
+  const {caption, hashtags}=mockGenerate(data);
+  resultDiv.textContent = `${caption}\n\n${hashtags}`;
+  resultDiv.hidden = false;
+  resultDiv.setAttribute('draggable','true');
+
+  // Unsplash image preview (no API key needed)
+  const query = encodeURIComponent(data.niche);
+  imageEl.src = `https://source.unsplash.com/featured/800x400?${query}`;
+  imageEl.hidden = false;
+});
+
+/* ---------- Drag & Drop ---------- */
+let draggedItem=null;
+resultDiv.addEventListener('dragstart',e=>{
+  draggedItem=resultDiv.textContent;
+  resultDiv.classList.add('dragging');
+});
+resultDiv.addEventListener('dragend',e=>{
+  resultDiv.classList.remove('dragging');
+});
+
+/* Enable Add button only when caption exists */
+resultDiv.addEventListener('dragenter',()=>addBtn.disabled = false);
+resultDiv.addEventListener('dragleave',()=>addBtn.disabled = true);
+
+/* ---------- Scheduling ---------- */
+addBtn.addEventListener('click',()=>{
+  const time = scheduleTime.value;
+  if(!time||!draggedItem) return;
+  const li=document.createElement('li');
+  li.className='schedule-item';
+  li.innerHTML = `<span>${new Date(time).toLocaleString()}</span>
+                  <pre style="margin:0;">${draggedItem}</pre>
+                  <button style="background:none;border:none;color:#d14343;cursor:pointer;">✕</button>`;
+  // remove on click
+  li.querySelector('button').addEventListener('click',()=>li.remove());
+  scheduleList.appendChild(li);
+  // reset
+  addBtn.disabled=true;
+  scheduleTime.value='';
+});
+
+/* Allow drop on the button */
+addBtn.addEventListener('dragover',e=>e.preventDefault());
+addBtn.addEventListener('drop',e=>{
+  e.preventDefault();
+  addBtn.disabled = false;
+});
+
+/* ---------- Initial State ---------- */
+addBtn.disabled=true;
+</script>
+</body>
+</html>
