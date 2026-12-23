@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 
 DB_FILE = "users_db.json"
 TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
-PAYMENT_LINK = os.environ.get("PAYMENT_LINK", "https://rzp.io").strip() # Yahan apna payment link dalein
+PAYMENT_LINK = os.environ.get("PAYMENT_LINK", "APNA_ASLI_LINK").strip() # Yahan apna payment link dalein
 
 def load_db():
     if not os.path.exists(DB_FILE):

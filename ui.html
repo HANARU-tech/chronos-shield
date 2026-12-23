@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHRONOS-SHIELD | Sovereign AI Vault &amp; SaaS</title>
+<style>
+  :root {
+    --navy: #0B192C; --glass: rgba(255, 255, 255, 0.8); --border: rgba(255, 255, 255, 0.95);
+    --gold: linear-gradient(135deg, #D4AF37 0%, #AA7C11 100%);
+    --silver: linear-gradient(135deg, #FFFFFF 0%, #E2E8F0 100%);
+    --navy-grad: linear-gradient(135deg, #0B192C 0%, #1E3A5F 100%);
+    --danger: #BE123C; --success: #047857;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+  body { background: linear-gradient(135deg, #F8FAFC 0%, #E2E8F0 50%, #CBD5E1 100%); color: var(--navy); min-height: 100vh; padding: 18px 14px; }
+  .container { max-width: 860px; margin: 0 auto; }
+  .header { background: var(--navy-grad); color: #fff; padding: 22px; border-radius: 22px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 18px 36px -12px rgba(11, 25, 44, 0.35); border: 1px solid rgba(212, 175, 55, 0.55); margin-bottom: 18px; }
+  .brand h1 { font-size: 1.35rem; letter-spacing: 2px; background: linear-gradient(90deg, #FFF 20%, #FDE68A 65%, #D4AF37 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .brand p { font-size: 0.68rem; color: #CBD5E1; letter-spacing: 1.2px; margin-top: 4px; }
+  .pill-top { background: rgba(255,255,255,0.12); border: 1px solid rgba(212, 175, 55, 0.6); color: #FDE68A; padding: 6px 14px; border-radius: 99px; font-size: 0.7rem; font-weight: 700; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 18px; }
+  .stat-card { background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: 18px; padding: 16px; box-shadow: 0 8px 24px -8px rgba(11,25,44,0.08); position: relative; overflow: hidden; }
+  .stat-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, transparent, #D4AF37, transparent); }
+  .stat-label { font-size: 0.66rem; color: #64748B; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .stat-val { font-size: 1.55rem; font-weight: 800; color: var(--navy); margin-top: 6px; }
+  .gold-text { background: var(--gold); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .controls { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
+  button { padding: 13px 12px; border-radius: 14px; font-weight: 700; font-size: 0.78rem; cursor: pointer; transition: 0.2s; border: 1px solid transparent; }
+  button:active { transform: scale(0.96); }
+  .btn-navy { background: var(--navy-grad); color: #FFF; box-shadow: 0 8px 18px -6px rgba(11,25,44,0.45); }
+  .btn-silver { background: var(--silver); color: var(--navy); border: 1px solid #CBD5E1; }
+  .btn-danger { background: rgba(255,255,255,0.85); color: var(--danger); border: 1px solid rgba(190,18,60,0.35); }
+  .btn-gold { background: var(--gold); color: #FFF; box-shadow: 0 10px 22px -6px rgba(197,155,39,0.55); border: 1px solid rgba(255,255,255,0.4); }
+  .panel { background: var(--glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: 20px; padding: 18px; margin-bottom: 16px; box-shadow: 0 10px 28px -10px rgba(11,25,44,0.08); }
+  .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .panel h3 { font-size: 0.74rem; color: var(--navy); font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+  .silver-tag { font-size: 0.64rem; background: #E2E8F0; color: #475569; padding: 3px 8px; border-radius: 6px; font-weight: 700; }
+  .pricing-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .plan-box { background: rgba(255,255,255,0.92); border: 1px solid #CBD5E1; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
+  .plan-pro { border: 1.5px solid #D4AF37; background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 100%); }
+  .plan-title { font-size: 0.75rem; font-weight: 800; color: #64748B; letter-spacing: 1px; }
+  .plan-price { font-size: 1.4rem; font-weight: 800; color: var(--navy); margin: 6px 0; }
+  .plan-desc { font-size: 0.72rem; color: #475569; margin-bottom: 12px; line-height: 1.4; }
+  .db-vault { background: rgba(255,255,255,0.9); border: 1px solid #CBD5E1; border-radius: 12px; padding: 14px; font-family: monospace; font-size: 0.8rem; color: var(--navy); overflow-x: auto; }
+  .log-item { padding: 10px 12px; margin-bottom: 8px; background: rgba(255,255,255,0.75); border: 1px solid #FFF; border-radius: 12px; font-size: 0.78rem; display: flex; justify-content: space-between; align-items: center; }
+  .pill { padding: 3px 8px; border-radius: 99px; font-size: 0.64rem; font-weight: 800; }
+  .pill-BLOCKED { background: #FFE4E6; color: var(--danger); }
+  .pill-EXECUTED { background: #E0E7FF; color: var(--navy); }
+  .pill-RESTORED { background: #FEF3C7; color: #92400E; }
+  .pill-SAFE { background: #D1FAE5; color: var(--success); }
+  .key-row { display: flex; justify-content: space-between; align-items: center; background: #FFF; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; border: 1px solid #E2E8F0; font-family: monospace; font-size: 0.75rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="brand"><h1>CHRONOS-SHIELD</h1><p>SOVEREIGN AI AGENT FIREWALL &amp; SAAS</p></div>
+    <div class="pill-top">✦ CLOUD READY</div>
+  </div>
+  <div class="grid">
+    <div class="stat-card"><div class="stat-label">Protected Assets</div><div class="stat-val gold-text" id="bal">$500,000</div></div>
+    <div class="stat-card"><div class="stat-label">Active Nodes</div><div class="stat-val" id="users">4</div></div>
+    <div class="stat-card"><div class="stat-label">Threats Blocked</div><div class="stat-val" style="color:var(--danger)" id="blocked">0</div></div>
+    <div class="stat-card"><div class="stat-label">Saved Snapshots</div><div class="stat-val" style="color:var(--success)" id="snaps">0</div></div>
+  </div>
+  <div class="controls">
+    <button class="btn-navy" onclick="trigger('Sales_Agent', 'ADD_CUSTOMER', false)">+ Verified Action</button>
+    <button class="btn-silver" onclick="trigger('Rogue_AI', 'DELETE_DATABASE', false)">⚡ Test Attack Block</button>
+    <button class="btn-danger" onclick="trigger('Rogue_AI', 'DELETE_DATABASE', true)">⚠️ Simulate Breach</button>
+    <button class="btn-gold" onclick="rewind()">⏪ 1-CLICK GOLD REWIND</button>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><h3>Enterprise SaaS Subscriptions</h3><span class="silver-tag">INSTANT API KEY</span></div>
+    <div class="pricing-grid">
+      <div class="plan-box">
+        <div>
+          <div class="plan-title">STARTER SHIELD</div>
+          <div class="plan-price">$29 <span style="font-size:0.75rem;color:#64748B">/mo</span></div>
+          <div class="plan-desc">10,000 Protected AI Actions, Auto-Firewall &amp; 24h Time-Machine Undo.</div>
+        </div>
+        <button class="btn-navy" onclick="subscribe('STARTER ($29/mo)')">Subscribe Starter</button>
+      </div>
+      <div class="plan-box plan-pro">
+        <div>
+          <div class="plan-title" style="color:#AA7C11">✦ SOVEREIGN PRO</div>
+          <div class="plan-price">$79 <span style="font-size:0.75rem;color:#64748B">/mo</span></div>
+          <div class="plan-desc">Unlimited AI Agents, Real-Time Telegram Alerts &amp; Instant Rewind Vault.</div>
+        </div>
+        <button class="btn-gold" onclick="subscribe('PRO ($79/mo)')">Subscribe Pro</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header"><h3>Active Subscriber API Keys</h3><span class="silver-tag">AUTO-ISSUED</span></div>
+    <div id="keysView"></div>
+  </div>
+  <div class="panel">
+    <div class="panel-header"><h3>Protected Database Ledger</h3><span class="silver-tag">AES-256 READY</span></div>
+    <div class="db-vault" id="dbView">Loading...</div>
+  </div>
+  <div class="panel">
+    <div class="panel-header"><h3>Sovereign Audit Stream</h3><span class="silver-tag">ZERO-LEAK</span></div>
+    <div id="logsView"></div>
+  </div>
+</div>
+<script>
+async function refresh() {
+  const res = await fetch('/api/state');
+  const data = await res.json();
+  document.getElementById('bal').innerText = '$' + data.db.vault_balance.toLocaleString();
+  document.getElementById('users').innerText = data.db.users.length;
+  document.getElementById('blocked').innerText = data.blocked;
+  document.getElementById('snaps').innerText = data.snapshots;
+  document.getElementById('dbView').innerText = JSON.stringify(data.db, null, 2);
+  document.getElementById('keysView').innerHTML = data.keys.map(k =>
+    `<div class="key-row"><span><b>${k.client}</b> <small style="color:#64748B">(${k.plan})</small></span><span style="color:#AA7C11;font-weight:bold">${k.key}</span></div>`
+  ).join('');
+  document.getElementById('logsView').innerHTML = data.logs.map(l =>
+    `<div class="log-item"><span><b>[${l.time}] ${l.agent}</b>: ${l.action}</span><span class="pill pill-${l.status}">${l.status}</span></div>`
+  ).join('');
+}
+async function trigger(agent, action, force) {
+  await fetch('/api/action', { method: 'POST', body: JSON.stringify({agent, action, force}) });
+  refresh();
+}
+async function rewind() {
+  await fetch('/api/undo', { method: 'POST' });
+  refresh();
+}
+async function subscribe(planName) {
+  const email = prompt("Enter Subscriber Email or Company Name:");
+  if (!email) return;
+  const res = await fetch('/api/payment_webhook', { method: 'POST', body: JSON.stringify({email: email, plan: planName}) });
+const data = await res.json();
+alert("Subscription Activated! Your Live API Key: " + data.api_key);
+refresh();
+}
+refresh();
+
+
+
+</script></body></html>

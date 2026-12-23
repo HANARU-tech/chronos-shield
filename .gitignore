@@ -1,4 +1,9 @@
+<<<<<<< HEAD
 __pycache__/
 *.py[cod]
 *.db
 agency_outputs/
+=======
+*.db
+telegram_config.json
+>>>>>>> 462244df46deea0937863f9510f42f79ee6ee665
