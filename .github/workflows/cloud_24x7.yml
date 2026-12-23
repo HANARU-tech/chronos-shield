@@ -38,6 +38,7 @@ jobs:
           CHAT_ID: ${{ secrets.CHAT_ID }}
           PAYMENT_LINK: ${{ secrets.PAYMENT_LINK }}
         run: python3 trial_manager.py
+          if [ -n "cloud_team.py" ]; then python3 cloud_team.py; fi
       - name: Save Updated Trial/Bot State
         run: |
           git config user.name "Zhang-Cloud-Bot"
