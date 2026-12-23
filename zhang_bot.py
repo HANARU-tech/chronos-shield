@@ -25,6 +25,8 @@ try:
 except ImportError:
     sys.exit("The 'requests' library is required.")
 
+from trial_manager import check_user_access, PAYMENT_LINK
+
 AGENT_NAME = "ZHANG"
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "").strip()
 CHAT_ID = os.environ.get("CHAT_ID", "").strip()
@@ -312,10 +314,20 @@ def build_real_mp4_video(topic, cid):
         send_message(cid, "FFmpeg render issue aaya, next cycle mein dubara try karein.")
 
 
-def handle_message(cid, txt):
+def handle_message(cid, txt, user_id=None):
     global PENDING_OFFER
-    low = txt.lower()
-    save_chat_db("user", txt)
+    uid = str(user_id or cid)
+    low = txt.lower().strip()
+
+    # --- Trial / access gate (3-day free trial per user) ---
+    allowed, access_msg, is_new = check_user_access(uid, cid)
+    if is_new:
+        send_message(cid, "🎁 " + access_msg)
+    if not allowed:
+        send_message(cid, "⛔ " + access_msg)
+        return
+
+    save_chat_db("user", f"[{uid}] {txt}")
 
     if PENDING_OFFER and low in ["haan", "ha", "yes", "ok", "karo", "shuru karo", "banado", "bana do"]:
         offer = PENDING_OFFER
@@ -411,9 +423,21 @@ def main():
             message = update.get("message", {})
             cid = str(message.get("chat", {}).get("id", ""))
             text = message.get("text", "").strip()
-            if text and cid == CHAT_ID:
+            user_id = str(message.get("from", {}).get("id", cid))
+            if text and cid:
+                # Only respond to the configured owner CHAT_ID if set; otherwise allow the sender.
+                if CHAT_ID and cid != CHAT_ID:
+                    # Still track access for unknown chats but don't leak bot behavior.
+                    allowed, access_msg, is_new = check_user_access(user_id, cid)
+                    if is_new:
+                        send_message(cid, "🎁 " + access_msg)
+                    if not allowed:
+                        send_message(cid, "⛔ " + access_msg)
+                    else:
+                        send_message(cid, "This Zhang bot is configured for the owner's chat only.")
+                    continue
                 print("Boss:", text)
-                handle_message(cid, text)
+                handle_message(cid, text, user_id=user_id)
         save_offset(offset)
     except Exception as exc:
         print("Telegram poll notice:", exc)

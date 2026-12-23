@@ -7,6 +7,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: zhang-cloud-24x7
+  cancel-in-progress: false
+
 jobs:
   run-cloud-bot:
     runs-on: ubuntu-latest
@@ -17,17 +21,28 @@ jobs:
           python-version: '3.11'
       - name: Install dependencies
         run: |
+          python -m pip install --upgrade pip
           if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-      - name: Run Trial & Reminder Manager
+      - name: Run Zhang bot (cloud cycle)
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPO: ${{ github.repository }}
+          PAYMENT_LINK: ${{ secrets.PAYMENT_LINK }}
+        run: python3 zhang_bot.py
+      - name: Run Trial & Reminder Manager
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          PAYMENT_LINK: ${{ secrets.PAYMENT_LINK }}
         run: python3 trial_manager.py
-      - name: Save Updated User Trial Data
+      - name: Save Updated Trial/Bot State
         run: |
           git config user.name "Zhang-Cloud-Bot"
-          git config user.email "bot@https://github.com"
-          git add users_db.json
-          git commit -m "Update trial database" || exit 0
+          git config user.email "bot@users.noreply.github.com"
+          git add users_db.json agency_outputs/zhang_offset.txt || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Update cloud trial/bot state [skip ci]"
           git push
